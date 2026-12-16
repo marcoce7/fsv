@@ -844,13 +844,44 @@ gui_vpaned_add( GtkWidget *parent_w, int divider_y_pos )
 }
 
 
+/* Builds a GdkPixbuf from XPM data (an array of NUL-terminated
+ * strings, one per line). Replacement for the deprecated
+ * gdk_pixbuf_new_from_xpm_data( ): reconstructs the XPM data as
+ * the C-array source form that .xpm files use on disk, and feeds
+ * it to the pixbuf loaders through a memory input stream. */
+GdkPixbuf *
+gui_pixbuf_from_xpm_data( const char **xpm_data )
+{
+	GString *xpm_src = g_string_new( "/* XPM */\n"
+		"static const char *xpm_data[] = {\n" );
+	int i;
+
+	for ( i = 0; xpm_data[i] != NULL; i++ ) {
+		g_string_append( xpm_src, "\t\"" );
+		g_string_append( xpm_src, xpm_data[i] );
+		g_string_append( xpm_src, "\",\n" );
+	}
+
+	g_string_append( xpm_src, "};\n" );
+
+	/* The stream references the buffer, which is freed below,
+	 * after the synchronous load has completed */
+	GInputStream *stream = g_memory_input_stream_new_from_data( xpm_src->str, -1, NULL );
+	GdkPixbuf *pixbuf = gdk_pixbuf_new_from_stream( stream, NULL, NULL );
+	g_object_unref( stream );
+	g_string_free( xpm_src, TRUE );
+
+	return pixbuf;
+}
+
+
 /* The pixbuf widget (created from XPM data) */
 GtkWidget *
 gui_pixbuf_xpm_add(GtkWidget *parent_w, const char **xpm_data)
 {
 	/* Realize parent widget to prevent "NULL window" error */
 	gtk_widget_realize( parent_w );
-	GdkPixbuf *pixbuf = gdk_pixbuf_new_from_xpm_data(xpm_data);
+	GdkPixbuf *pixbuf = gui_pixbuf_from_xpm_data(xpm_data);
 	GtkWidget *pixbuf_w = gtk_image_new();
 	gtk_image_set_from_pixbuf(GTK_IMAGE(pixbuf_w), pixbuf);
 	parent_child( parent_w, pixbuf_w );
@@ -1244,7 +1275,7 @@ gui_dir_choose( const char *title, GtkWidget *parent, const char *init_dir)
 void
 gui_window_icon_xpm(GtkWidget *window_w, const char **xpm_data)
 {
-	GdkPixbuf *pb = gdk_pixbuf_new_from_xpm_data(xpm_data);
+	GdkPixbuf *pb = gui_pixbuf_from_xpm_data(xpm_data);
 	gtk_window_set_icon(GTK_WINDOW(window_w), pb);
 }
 

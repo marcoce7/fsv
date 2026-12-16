@@ -48,7 +48,7 @@ filelist_icons_init( void )
 
 	/* Make mini node type icons */
 	for (i = 1; i < NUM_NODE_TYPES; i++) {
-		GdkPixbuf *pixbuf = gdk_pixbuf_new_from_xpm_data(node_type_mini_xpms[i]);
+		GdkPixbuf *pixbuf = gui_pixbuf_from_xpm_data(node_type_mini_xpms[i]);
 		node_type_mini_icons[i].pixbuf = pixbuf;
 	}
 }

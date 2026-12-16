@@ -173,7 +173,7 @@ dirtree_icons_init( void )
 
 	/* Make icons for collapsed and expanded directories */
 	for (i = 0; i < 2; i++) {
-		GdkPixbuf *pb = gdk_pixbuf_new_from_xpm_data(dir_colexp_mini_xpms[i]);
+		GdkPixbuf *pb = gui_pixbuf_from_xpm_data(dir_colexp_mini_xpms[i]);
 		dir_colexp_mini_icons[i].pixbuf = pb;
 	}
 }
