@@ -63,6 +63,7 @@ static const char usage_summary[] = __("\n"
     "               (defaults to current directory)\n"
     "  --mapv       Start in MapV mode (default)\n"
     "  --treev      Start in TreeV mode\n"
+    "  --discv      Start in DiscV mode (experimental)\n"
     "  --help       Print this help and exit\n"
     "\n");
 
