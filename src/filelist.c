@@ -170,7 +170,6 @@ filelist_show_entry( GNode *node )
 	if (!node) return;
 
 	GNode *dnode;
-	int row = 0;
 
 	/* Corresponding directory */
 	if (NODE_IS_DIR(node))
@@ -206,7 +205,6 @@ filelist_show_entry( GNode *node )
 		g_free(fname);
 
 		valid = gtk_tree_model_iter_next(model, &iter);
-		row++;
 	}
 	GtkTreeSelection *select = gtk_tree_view_get_selection(GTK_TREE_VIEW(file_list_w));
 	if (valid) {
