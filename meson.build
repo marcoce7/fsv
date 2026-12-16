@@ -21,7 +21,7 @@ if has_scandir
   conf.set('HAVE_SCANDIR', 1)
 endif
 
-has_file = find_program('file')
+has_file = find_program('file', required : false)
 if has_file.found()
   conf.set('HAVE_FILE_COMMAND', 1)
   conf.set_quoted('FILE_COMMAND', has_file.path() + ' %s')
