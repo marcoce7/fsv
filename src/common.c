@@ -713,9 +713,11 @@ get_node_info( GNode *node )
 	}
 
 	/* For regular files: file type description */
+#ifdef HAVE_FILE_COMMAND
 	if (NODE_DESC(node)->type == NODE_REGFILE)
 		ninfo.file_type_desc = get_file_type_desc( absname );
 	else
+#endif
 		ninfo.file_type_desc = blank;
 
 	/* For symbolic links: target name(s) */
