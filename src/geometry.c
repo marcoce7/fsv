@@ -435,10 +435,33 @@ discv_build_dir( GNode *dnode )
 }
 
 
+/* Label for a node in DiscV mode. Nodes are discs lying in the z=0
+ * plane; the disc geometry is rendered with polygon offset enabled,
+ * while text rendering disables it (text_pre( )), so a label drawn
+ * at the same depth as its disc appears in front of it */
 static void
 discv_apply_label( GNode *node )
 {
+	XYZvec label_pos;
+	XYvec label_dims;
+	DiscVGeomParams *gparams;
+	double radius;
 
+	gparams = DISCV_GEOM_PARAMS(node);
+	radius = gparams->radius;
+
+	/* Center the label on the node's disc */
+	label_pos.x = gparams->pos.x;
+	label_pos.y = gparams->pos.y;
+	label_pos.z = 0.0;
+
+	/* Fit the label within the disc: the corners of a box 1.5r wide
+	 * and 0.5r tall lie at sqrt(0.75^2 + 0.25^2) r ~ 0.79r from the
+	 * center, comfortably inside the disc */
+	label_dims.x = 1.5 * radius;
+	label_dims.y = 0.5 * radius;
+
+	text_draw_straight( NODE_DESC(node)->name, &label_pos, &label_dims );
 }
 
 
@@ -520,13 +543,12 @@ discv_draw( boolean high_detail )
 	if (high_detail) {
 		/* Draw additional high-detail geometry */
 
-		if (fstree_high_draw_stage <= 1) {
-			/* Node name labels */
-			text_pre( );
-			text_set_color(0.0, 0.0, 0.0);
-			discv_draw_recursive( globals.fstree, DISCV_DRAW_LABELS );
-			text_post( );
-		}
+		/* Node name labels */
+		text_pre( );
+		text_set_color(0.0, 0.0, 0.0); /* all labels are black */
+		discv_draw_recursive( globals.fstree, DISCV_DRAW_LABELS );
+		text_post( );
+
 		if (fstree_high_draw_stage <= 1)
 			++fstree_high_draw_stage;
 
