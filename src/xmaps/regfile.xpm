@@ -101,4 +101,5 @@ static const char * regfile_xpm[] = {
 "             ...nvrplupsA..     ",
 "                ...nxrBx3.      ",
 "                   CD.Ad.       ",
-"                      ..        "};
+"                      ..        ",
+	NULL};

@@ -28,4 +28,5 @@ static const char * button_cancel_xpm[] = {
 "           ..       ",
 "                    ",
 "                    ",
-"                    "};
+"                    ",
+	NULL};

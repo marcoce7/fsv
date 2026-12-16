@@ -23,4 +23,5 @@ static const char * mini_socket_xpm[] = {
 "   .+++$$+++.   ",
 "    ........    ",
 "                ",
-"                "};
+"                ",
+	NULL};

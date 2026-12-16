@@ -251,4 +251,5 @@ static const char * blockdev_xpm[] = {
 "          . . 4+4+4+@+.                                         ",
 "              . . 4+.                                           ",
 "                  .                                             ",
-"                                                                "};
+"                                                                ",
+	NULL};

@@ -128,4 +128,5 @@ static const char * fsv_icon_xpm[] = {
 "                                     &kkkkkkk(                  ",
 "                                      .>j1kkj                   ",
 "                                          .(.                   ",
-"                                                                "};
+"                                                                ",
+	NULL};

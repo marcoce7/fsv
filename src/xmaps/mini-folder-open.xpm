@@ -27,4 +27,5 @@ static const char * mini_folder_open_xpm[] = {
 "      .%*---#&@.",
 "        .%*--@@.",
 "          .%*-@.",
-"            .%%."};
+"            .%%.",
+	NULL};

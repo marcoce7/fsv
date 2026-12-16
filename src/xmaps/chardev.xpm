@@ -102,4 +102,5 @@ static const char * chardev_xpm[] = {
 "           ...                  ",
 "                                ",
 "                                ",
-"                                "};
+"                                ",
+	NULL};
