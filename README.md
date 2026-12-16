@@ -28,6 +28,13 @@ Useful info and screenshots of the original SGI IRIX implementation are availabl
 4. Compile: `ninja -C builddir`
 5. Install: `sudo ninja -C builddir install`
 
+## AI-assisted development
+
+This fork is maintained with the assistance of an AI coding agent,
+using models served locally. Changes produced with AI assistance
+are reviewed, built, and tested by the maintainer before being
+committed.
+
 ## TODO
 
 ### DONE Update to Gtk+3
@@ -57,7 +64,10 @@ Step by step instructions at https://docs.gtk.org/gtk4/migrating-3to4.html
 1. DONE While using Gtk 3, build cleanly with
    `meson configure -Dc_args="-DGDK_DISABLE_DEPRECATED -DGTK_DISABLE_DEPRECATED" builddir`
 
-### Setup github actions for CI
+### DONE Setup github actions for CI
+
+Done on this fork: see `.github/workflows/ci.yml` (Ubuntu gcc/clang
+and Fedora gcc, plus a headless smoke test).
 
 ### Use Gtk calendar
 
