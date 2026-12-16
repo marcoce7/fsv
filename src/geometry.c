@@ -198,6 +198,11 @@ drawVertex(GLenum mode, Vertex *vert, size_t vert_cnt, const RGBcolor *color, GN
 #define DISCV_CURVE_GRANULARITY		15.0
 #define DISCV_LEAF_RANGE_ARC_WIDTH	315.0
 #define DISCV_LEAF_STEM_PROPORTION	0.5
+/* Sibling discs are laid out as if slightly larger than they are drawn,
+ * so that they do not touch or overlap each other */
+#define DISCV_LEAF_LAYOUT_GAP		1.1
+/* Maximum number of relaxation passes in discv_separate_overlaps( ) */
+#define DISCV_SEPARATE_PASSES		64
 
 /* Messages for discv_draw_recursive( ) */
 enum {
@@ -251,6 +256,72 @@ discv_node_compare( GNode *a, GNode *b )
 }
 
 
+/* Helper function for discv_init_recursive( ): nudge sibling discs that
+ * still overlap apart. When the children of a directory do not fit in the
+ * available arc, their angular widths are compressed (see the k scaling
+ * below), which can leave neighbouring discs overlapping even after the
+ * stagger; a few relaxation passes push the overlapping pairs apart */
+static void
+discv_separate_overlaps( GNode *dnode )
+{
+	DiscVGeomParams *dir_gparams;
+	GNode *a, *b;
+	DiscVGeomParams *pa, *pb;
+	double dx, dy, dist, need, push;
+	boolean overlap;
+	int iter;
+
+	dir_gparams = DISCV_GEOM_PARAMS(dnode);
+
+	for (iter = 0; iter < DISCV_SEPARATE_PASSES; iter++) {
+		overlap = FALSE;
+
+		for (a = dnode->children; a != NULL; a = a->next) {
+			pa = DISCV_GEOM_PARAMS(a);
+
+			/* Keep the node clear of the parent disc */
+			dist = sqrt( pa->pos.x * pa->pos.x + pa->pos.y * pa->pos.y );
+			need = dir_gparams->radius + pa->radius;
+			if (dist < need) {
+				if (dist > 0.0) {
+					push = need - dist;
+					pa->pos.x += push * pa->pos.x / dist;
+					pa->pos.y += push * pa->pos.y / dist;
+				}
+				else
+					pa->pos.x = need; /* degenerate case */
+				overlap = TRUE;
+			}
+
+			for (b = a->next; b != NULL; b = b->next) {
+				pb = DISCV_GEOM_PARAMS(b);
+				dx = pb->pos.x - pa->pos.x;
+				dy = pb->pos.y - pa->pos.y;
+				dist = sqrt( dx * dx + dy * dy );
+				need = (pa->radius + pb->radius) * DISCV_LEAF_LAYOUT_GAP;
+				if (dist < need) {
+					if (dist > 0.0) {
+						push = 0.5 * (need - dist);
+						dx *= push / dist;
+						dy *= push / dist;
+						pa->pos.x -= dx;
+						pa->pos.y -= dy;
+						pb->pos.x += dx;
+						pb->pos.y += dy;
+					}
+					else
+						pb->pos.x += need; /* degenerate case */
+					overlap = TRUE;
+				}
+			}
+		}
+
+		if (!overlap)
+			break;
+	}
+}
+
+
 /* Helper function for discv_init( ) */
 static void
 discv_init_recursive( GNode *dnode, double stem_theta )
@@ -259,7 +330,7 @@ discv_init_recursive( GNode *dnode, double stem_theta )
 	GNode *node;
 	GList *node_list = NULL, *nl_llink;
 	int64 node_size;
-	double dir_radius, radius, dist;
+	double dir_radius, radius, layout_radius, dist;
 	double arc_width, total_arc_width = 0.0;
 	double theta0, theta1;
 	double k;
@@ -292,9 +363,11 @@ discv_init_recursive( GNode *dnode, double stem_theta )
 			node_size += DIR_NODE_DESC(node)->subtree.size;
 		/* Area of disc == node_size */
 		radius = sqrt( (double)node_size / PI );
+		/* Layout radius: see DISCV_LEAF_LAYOUT_GAP */
+		layout_radius = radius * DISCV_LEAF_LAYOUT_GAP;
 		/* Center-to-center distance (parent to leaf) */
-		dist = dir_radius + radius * (1.0 + DISCV_LEAF_STEM_PROPORTION);
-		arc_width = 2.0 * DEG(asin( radius / dist ));
+		dist = dir_radius + layout_radius * (1.0 + DISCV_LEAF_STEM_PROPORTION);
+		arc_width = 2.0 * DEG(asin( layout_radius / dist ));
 		gparams = DISCV_GEOM_PARAMS(node);
 		gparams->radius = radius;
 		gparams->theta = arc_width; /* temporary value */
@@ -353,6 +426,10 @@ discv_init_recursive( GNode *dnode, double stem_theta )
 		even = !even;
 		nl_llink = nl_llink->next;
 	}
+
+	/* Nudge apart any sibling discs that the compressed angular
+	 * layout still leaves overlapping */
+	discv_separate_overlaps( dnode );
 
 	g_list_free( node_list );
 }
