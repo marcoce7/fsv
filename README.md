@@ -16,14 +16,11 @@ Useful info and screenshots of the original SGI IRIX implementation are availabl
 ### Install
 
 1. Clone the repository
-2. Install dependencies (Ubuntu): `sudo apt install libgtk-3-dev libgl1-mesa-dev libglu1-mesa-dev libepoxy-dev libcglm-dev`
+2. Install dependencies (Ubuntu): `sudo apt install libgtk-3-dev libgl1-mesa-dev libglu1-mesa-dev libepoxy-dev`
    For Gtk4: `sudo apt install libgtk-4-dev`
-    1. cglm is available as of Ubuntu 20.10. If cglm is not available
-       system-wide, make a subdirectory under the project root and extract
-        cglm there under the name cglm:
-        1. `mkdir -p subprojects; cd subprojects`
-        2. `tar xaf /path/to/cglm-version.tar.gz`
-        3. `mv cglm-version cglm`
+   The cglm math library (Ubuntu: `libcglm-dev`) is optional: if it is
+   not installed system-wide, meson downloads and builds it
+   automatically on the first setup (see `subprojects/cglm.wrap`).
 3. Run meson in repository root directory: `meson setup builddir`
     - Or set non-default options: `meson setup -Dbuildtype=release -Dprefix=~/.local builddir`
     - Check current options: `meson configure builddir`
