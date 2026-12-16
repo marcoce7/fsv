@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: ubuntu-gcc
+            os: ubuntu-latest
+            cc: gcc
+          - name: ubuntu-clang
+            os: ubuntu-latest
+            cc: clang
+          - name: fedora-gcc
+            os: ubuntu-latest
+            cc: gcc
+            container: fedora:latest
+
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container }}
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install dependencies (Ubuntu)
+        if: matrix.container == ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y meson ninja-build ${{ matrix.cc }} git \
+            libgtk-3-dev libepoxy-dev libgl1-mesa-dev libglu1-mesa-dev \
+            gettext
+
+      - name: Install dependencies (Fedora)
+        if: matrix.container != ''
+        run: |
+          dnf install -y meson ninja-build ${{ matrix.cc }} git \
+            gtk3-devel libepoxy-devel mesa-libGLU-devel gettext
+
+      - name: Configure
+        # Default buildtype is "debug", which also enables -DDEBUG and
+        # the always-active g_assert()s, so assertion regressions show up.
+        run: meson setup builddir
+
+      - name: Build
+        run: ninja -C builddir
+
+      - name: Smoke test
+        # --help is handled before the GTK application starts, so this
+        # runs headless; it catches link/startup regressions cheaply.
+        # cglm comes from the meson wrap fallback (not packaged on all
+        # distros), which this also exercises.
+        run: ./builddir/src/fsv --help
