@@ -16,6 +16,7 @@
 #include <gtk/gtk.h>
 
 #include "animation.h"
+#include "colexp.h"
 #include "dirtree.h" /* dirtree_entry_expanded( ) */
 #include "filelist.h"
 #include "geometry.h"
@@ -1053,12 +1054,14 @@ camera_look_at_full( GNode *node, MorphType mtype, double pan_time_override )
 	GNode *prev_node = NULL;
 	boolean backtracking = FALSE;
 
-#ifdef DEBUG
-	/* Parent directory of target node must be expanded
-	 * (or at least be expanding) */
+	/* Parent directory of target node must be expanded (or at least
+	 * be expanding).  It may temporarily not be--for instance, while
+	 * a collapse animation is in progress, the node is still drawn
+	 * and pickable even though its tree entry is already collapsed--
+	 * so expand the parent out into the open in that case */
 	if (NODE_IS_DIR(node->parent))
-		g_assert( dirtree_entry_expanded( node->parent ) );
-#endif
+		if (!dirtree_entry_expanded( node->parent ))
+			colexp( node->parent, COLEXP_EXPAND_ANY );
 
 	/* Temporarily disable part of the user interface */
 	window_set_access( FALSE );
