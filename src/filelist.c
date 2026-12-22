@@ -182,6 +182,18 @@ filelist_show_entry( GNode *node )
 		dirtree_entry_show( dnode );
 	}
 
+	/* The file list shows the contents of the directory, which never
+	 * includes an entry for the directory itself.  Searching it for a
+	 * same-named entry can only match a coincidental child (e.g.
+	 * /usr/share/code contains /usr/share/code/code), and selecting
+	 * that would spuriously pan the camera to the child and expand
+	 * its parent; just clear any stale selection instead */
+	if (NODE_IS_DIR(node)) {
+		gtk_tree_selection_unselect_all(
+			gtk_tree_view_get_selection( GTK_TREE_VIEW(file_list_w) ) );
+		return;
+	}
+
 	// Get the first iter in the list, check it is valid and walk
 	// through the list, reading each row.
 	GtkTreeModel *model = gtk_tree_view_get_model(GTK_TREE_VIEW(file_list_w));
